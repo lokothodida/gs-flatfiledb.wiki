@@ -127,10 +127,11 @@ Simple querying for records in the database. Records whose `id` is prefixed with
 * `total: int` - total # of results
 
 ```php
+$yesterday = time() - (1000 * 60 * 60 * 24);
+
 $entries = $db->query(array(
   // Select entries published more than 24 hours ago
-  'where' => function($entry) {
-    $yesterday = time() - (1000 * 60 * 60 * 24);
+  'where' => function($entry) use ($yesterday) {
     return (int) $entry->pubdate > $yesterday;
   },
 
