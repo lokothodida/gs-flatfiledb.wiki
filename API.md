@@ -44,10 +44,10 @@ These methods allow you to interact with the records in your database.
 Checks if a record with a given ID exists
 
 ```php
-$record_exists = $db->exists('my-first-entry');
+$exists = $db->exists('my-first-entry');
 ```
 
-### `create(string $id, array $data): bool`
+### `create(string $id, array|object $data): bool`
 Create a new record in the database
 
 ```php
@@ -58,7 +58,7 @@ $create = $db->create('my-first-entry', array(
 ));
 ```
 
-### `update(string $id, array $data): bool`
+### `update(string $id, array|object $data): bool`
 Update an existing record in the database
 
 ```php
@@ -89,8 +89,8 @@ $delete = $db->delete('my-first-entry');
 ### `query(array $params = array()): array`
 Simple querying for records in the database. Records whose `id` is prefixed with `_` are excluded from the query. Array returned has the following properties:
 
-* `results`: query results
-* `total`: total # of results
+* `results: array` - query results
+* `total: int` - total # of results
 
 ```php
 $entries = $db->query(array(
@@ -100,7 +100,7 @@ $entries = $db->query(array(
     return $entry->pubdate > $yesterday;
   },
 
-  // Order by creation date
+  // Order by publish date
   'orderby' => function($e1, $e2) {
     return $e1->pubdate - $e2->pubdate;
   },
@@ -110,6 +110,12 @@ $entries = $db->query(array(
 
   // Skip the first 5 entries
   'offset' => 5,
+
+  // Auto-filter entries whose id starts with "test"
+  // (check is done before the $entry data is loaded into memory)
+  '_id' => function($entry_id) {
+    return strpos('test', $entry_id) !== 0;
+  },
 ));
 
 foreach ($entries['results'] as $entry) {
