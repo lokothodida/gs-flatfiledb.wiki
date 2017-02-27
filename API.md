@@ -37,8 +37,42 @@ Drop/delete an entire database. By default, if there are records this will fail.
 $drop = $db->drop(true);
 ```
 
-# Record methods
-These methods allow you to interact with the records in your database.
+## Field methods
+These methods allow you to define fields for your database. This isn't strictly necessary for interacting your records: these simply allow you to use the Database Manager's UI to edit records from the administration panel.
+
+### `alter(array|object $fields): bool`
+Sets the field information. `$fields` should be `key=>value` mappings where the `key` is the field's name and the `value` is an `array` that dictates the field's properties. For full information on the field properties, go to [Field Properties](#).
+
+```php
+$db->alter(array(
+  'title'   => array('type' => 'text'),
+  'content' => array('type' => 'textarea'),
+  'pubdate' => array('type' => 'number'),
+));
+```
+
+### `fields(): object` 
+Returns the field information.
+
+```php
+$fields = $db->fields();
+
+foreach ($fields as $name => $field) {
+  echo 'Field ' . $name . ' is a ' . $field->type;
+}
+```
+
+## Record methods
+These methods allow you to interact with the records in your database. The following record IDs are reserved:
+
+* `_table`
+* `_fields`
+* `_records`
+* `_routes`
+* `_cache`
+* `_index`
+* `_meta`
+* `_manifest`
 
 ### `exists(string $id): bool`
 Checks if a record with a given ID exists
@@ -97,12 +131,12 @@ $entries = $db->query(array(
   // Select entries published more than 24 hours ago
   'where' => function($entry) {
     $yesterday = time() - (1000 * 60 * 60 * 24);
-    return $entry->pubdate > $yesterday;
+    return (int) $entry->pubdate > $yesterday;
   },
 
   // Order by publish date
   'orderby' => function($e1, $e2) {
-    return $e1->pubdate - $e2->pubdate;
+    return (int) $e1->pubdate - (int) $e2->pubdate;
   },
 
   // Show at most 10 entries
