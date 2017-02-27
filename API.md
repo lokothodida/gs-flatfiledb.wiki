@@ -2,7 +2,7 @@
 ## Database methods
 These methods allow you to scaffold your database.
 
-### `FlatFileDB::__construct(string $db_name): FlatFileDB`
+### `__construct(string $db_name, bool $query_cache = false): FlatFileDB`
 Instantiate database, with the directory name relative to `data/other`). If you want to be able to manage your database from the Database Manager UI in the administration panel, prefix your database name with `flatfile_db/`. Note: this does not initialize/create the database (`init` must be called; see below).
 
 ```php
