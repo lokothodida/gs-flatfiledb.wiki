@@ -29,7 +29,14 @@ if (!$db->exists()) {
 }
 ```
 
-## `drop(bool $force = false): bool`
+### `rename(string $new_name): bool`
+Rename the database.
+
+```php
+$rename = $db->rename('a-different-blog');
+```
+
+### `drop(bool $force = false): bool`
 Drop/delete an entire database. By default, if there are records this will fail. Set `$force` to true to purge existing records first.
 
 ```php
@@ -101,6 +108,13 @@ $update = $db->update('my-first-entry', array(
   'content' => 'Welcome to my blog!',
   'pubdate' => time(),
 ));
+```
+
+### `rename(string $old_id, string $new_id): bool`
+Rename an existing record.
+
+```php
+$rename = $db->rename('my-first-entry', 'my-first-entry-updated');
 ```
 
 ### `get(string $id): object`
