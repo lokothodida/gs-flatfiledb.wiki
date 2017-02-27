@@ -58,7 +58,7 @@ Returns the field information.
 $fields = $db->fields();
 
 foreach ($fields as $name => $field) {
-  echo 'Field ' . $name . ' is a ' . $field->type;
+  echo 'Field ' . $name . ' is has the type ' . $field->type;
 }
 ```
 
