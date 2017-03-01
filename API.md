@@ -45,7 +45,7 @@ $drop = $db->drop(true);
 ```
 
 ## Field methods
-These methods allow you to define fields for your database. This isn't strictly necessary for interacting your records: these simply allow you to use the Database Manager's UI to edit records from the administration panel.
+These methods allow you to define fields for your database. This isn't strictly necessary for interacting with your records: these simply allow you to use the Database Manager's UI to edit records from the administration panel.
 
 ### `alter(array|object $fields): bool`
 Sets the field information. `$fields` should be `key=>value` mappings where the `key` is the field's name and the `value` is an `array` that dictates the field's properties. For full information on the field properties, go to [Field Properties](#).
@@ -54,7 +54,7 @@ Sets the field information. `$fields` should be `key=>value` mappings where the 
 $db->alter(array(
   'title'   => array('type' => 'text'),
   'content' => array('type' => 'textarea'),
-  'pubdate' => array('type' => 'number'),
+  'pubdate' => array('type' => 'date'),
 ));
 ```
 
@@ -95,7 +95,7 @@ Create a new record in the database
 $create = $db->create('my-first-entry', array(
   'title'   => 'My first entry',
   'content' => 'Lorem ipsum',
-  'pubdate' => time(),
+  'pubdate' => strftime('%c', time()),
 ));
 ```
 
@@ -106,7 +106,7 @@ Update an existing record in the database
 $update = $db->update('my-first-entry', array(
   'title'   => 'My first entry [updated]',
   'content' => 'Welcome to my blog!',
-  'pubdate' => time(),
+  'pubdate' => strftime('%c', time()),
 ));
 ```
 
@@ -135,33 +135,43 @@ $delete = $db->delete('my-first-entry');
 ```
 
 ### `query(array $params = array()): array`
-Simple querying for records in the database. Records whose `id` is prefixed with `_` are excluded from the query. Array returned has the following properties:
+Simple querying for records in the database. Records whose `id` is prefixed with `_` are excluded from the query.
+
+`$params` has the following options:
+
+* `where: function (optional)` - function to filter results
+* `orderby: function (optional)` - function to sort results
+* `limit: int (optional)` - limit the number of results returned (applied after sorting)
+* `offset: int (optional)` - skip the first `offset` entries
+* `_id: function (optional)` - function to filter results with a matched `id` before loading their data into memory
+
+Array returned has the following properties:
 
 * `results: array` - query results
 * `total: int` - total # of results
 
 ```php
+// Suppose that we are querying the blog for entries published in the last 24 hours
 $yesterday = time() - (1000 * 60 * 60 * 24);
 
 $entries = $db->query(array(
   // Select entries published more than 24 hours ago
   'where' => function($entry) use ($yesterday) {
-    return (int) $entry->pubdate > $yesterday;
+    return strtotime($entry->pubdate) > $yesterday;
   },
 
-  // Order by publish date
+  // Order by publish date (latest first)
   'orderby' => function($e1, $e2) {
-    return (int) $e1->pubdate - (int) $e2->pubdate;
+    return strtotime($e2->pubdate) - strtotime($e2->pubdate);
   },
 
-  // Show at most 10 entries
+  // Stop after finding 10 entries
   'limit' => 10,
 
   // Skip the first 5 entries
   'offset' => 5,
 
   // Auto-filter entries whose id starts with "test"
-  // (check is done before the $entry data is loaded into memory)
   '_id' => function($entry_id) {
     return strpos('test', $entry_id) !== 0;
   },
