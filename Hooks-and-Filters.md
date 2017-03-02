@@ -31,10 +31,10 @@ An object of pages that the current user is allowed to access. Use this to restr
 
 ### Options
 * `view: bool` - View database
-* `fields: bool` - View/update fields
-* `create: bool` - Create record
-* `update: bool` - Update record
-* `delete: bool` - Delete record
+* `fields: bool` - View/update fields page
+* `create: bool` - Create record page
+* `update: bool` - Update record page
+* `delete: bool` - Delete record page
 
 ```php
 // Only allow user to view and create the blog entries 
@@ -46,5 +46,21 @@ add_action('flatfile-db-admin-permissions-blog', function($permissions) {
   $permissions->delete = false;
 
   return $permissions;
+});
+```
+
+## `flatfile-db-admin-save-$dbname`
+Object data of a record when it is created/updated. Use this for custom validation, and return `false` for the save to fail.
+
+```php
+// Disallows blog titles being empty and sets slug to the title
+add_action('flatfile-db-admin-save-blog', function($entry) {
+  if (empty(trim($entry->title))) {
+    return false;
+  }
+
+  $entry->slug = clean_url($entry->title);
+
+  return $entry;
 });
 ```
