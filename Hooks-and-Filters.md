@@ -1,6 +1,6 @@
 # Hooks
-# Global hooks
-## `flatfile-db-admin-header`
+## Global hooks
+### `flatfile-db-admin-header`
 Executes in the header of the admin panel
 
 ```php
@@ -9,48 +9,49 @@ add_action('flatfile-db-admin-header', function() {
 });
 ```
 
-## `flatfile-db-admin-footer`
+### `flatfile-db-admin-footer`
 Executes in the footer of the admin panel
 
-# Database-specific hooks
+## Database-specific hooks
 These hooks allow you to change database-specific pages of the admin panel. These are particularly helpful for implementing your own database-specific custom fields (e.g. setting a plain text field type and then enhancing it with JavaScript).
 
-## `flatfile-db-admin-header-view-$dbname`
+### `flatfile-db-admin-header-view-$dbname`
 Header of the View Database page.
 
-## `flatfile-db-admin-footer-view-$dbname`
+### `flatfile-db-admin-footer-view-$dbname`
 Footer of the View Database page.
 
-## `flatfile-db-admin-header-create-record-$dbname`
+### `flatfile-db-admin-header-create-record-$dbname`
 Header of the Create Record page.
 
-## `flatfile-db-admin-header-create-record-$dbname`
+### `flatfile-db-admin-header-create-record-$dbname`
 Footer of the Create Record page.
 
-## `flatfile-db-admin-header-update-record-$dbname`
+### `flatfile-db-admin-header-update-record-$dbname`
 Header of the Update Record page.
 
-## `flatfile-db-admin-footer-update-record-$dbname`
+### `flatfile-db-admin-footer-update-record-$dbname`
 Footer of the Update Record page.
 
-## `flatfile-db-admin-header-delete-$dbname`
+### `flatfile-db-admin-header-delete-$dbname`
 Header of the Delete Record page.
 
-## `flatfile-db-admin-footer-delete-$dbname`
+### `flatfile-db-admin-footer-delete-$dbname`
 Footer of the Delete Record page.
 
-## `flatfile-db-admin-header-fields-$dbname`
+### `flatfile-db-admin-header-fields-$dbname`
 Header of the Update Fields page.
 
-## `flatfile-db-admin-footer-fields-$dbname`
+### `flatfile-db-admin-footer-fields-$dbname`
 Footer of the Update Fields page.
 
 # Filters
-## `flatfile-db-dbs`
+## Global filters
+### `flatfile-db-admin-view`
 The array of available databases. Use this to filter the list down (e.g. prevent some databases from showing in the admin panel)
 
 ```php
-add_filter('flatfile-db-dbs', function($databases) {
+add_filter('flatfile-db-admin-view', function($databases) {
   // Restrict users to only seeing the 'blog' and 'articles' databases
   return array_filter($databases, function($database) {
     return $database === 'blog' || $database === 'articles';
@@ -58,10 +59,11 @@ add_filter('flatfile-db-dbs', function($databases) {
 });
 ```
 
-## `flatfile-db-admin-permissions-$dbname`
+## Database-specific data filters
+### `flatfile-db-admin-permissions-$dbname`
 An object of pages that the current user is allowed to access. Use this to restrict the available pages for a user.
 
-### Options
+#### Options
 * `view: bool` - View database
 * `fields: bool` - View/update fields page
 * `create: bool` - Create record page
@@ -81,8 +83,21 @@ add_filter('flatfile-db-admin-permissions-blog', function($permissions) {
 });
 ```
 
-## `flatfile-db-admin-record-$dbname`
-Object data of a record when it is created/updated. Use this for custom validation, and return `false` for the save to fail.
+### `flatfile-db-admin-view-$dbname`
+Array of all of the records in `$dbname`. Use this to filter down to records that you want the user to see.
+
+```php
+// In the blog...
+add_filter('flatfile-db-admin-view-blog', function($entries) {
+  return array_map($entries, function($entry) {
+    // Only show blog entries where the author is the current user
+    return $entry->author === $GLOBALS['USR'];
+  });
+});
+```
+
+### `flatfile-db-admin-create-record-$dbname`
+Object data of a record when it is created. Use this for custom validation, and return `false` for the save to fail.
 
 ```php
 // Disallows blog titles being empty and sets slug to the title
@@ -96,3 +111,81 @@ add_filter('flatfile-db-admin-record-blog', function($entry) {
   return $entry;
 });
 ```
+
+### `flatfile-db-admin-update-record-$dbname`
+Object data of a record when it is updated. Same functionality as [`flatfile-db-admin-update-record-$dbname`](#flatfile-db-admin-update-record-$dbname).
+
+## Page filters
+Use these filters to modify text in the administration panel.
+
+### `flatfile-db-admin-nav-view`
+Array of the navigation items for the main page. Use this to add more items to the overall navigation menu.
+
+```php
+add_filter('flatfile-db-admin-nav-view', function($nav) {
+  // The item to add to the menu
+  $item = new StdClass();
+  $item->href   = '//your/url/';
+  $item->label  = 'Your Label';
+  $item->target = '_blank';
+
+  // Add the item to the list
+  $nav[] = $item;
+
+  return $nav;
+});
+```
+
+### `flatfile-db-admin-title-view-$dbname`
+Title for the View Database page.
+
+### `flatfile-db-admin-nav-$dbname`
+Array of the navigational items for the database.
+
+### `flatfile-db-admin-title-create-record-$dbname`
+Title for the Create Record page.
+
+```php
+add_filter('flatfile-db-admin-title-create-record-blog', function($title) {
+  return 'Create new blog entry';
+});
+```
+
+### `flatfile-db-admin-nav-create-record-$dbname`
+Array of navigational items for the Create Record page.
+
+### `flatfile-db-admin-title-update-record-$dbname`
+Title for the Update Record page.
+
+```php
+add_filter('flatfile-db-admin-title-update-record-blog', function($title) {
+  return 'Update blog entry "%id%"';
+});
+```
+
+### `flatfile-db-admin-nav-update-record-$dbname`
+Array of navigational items for the Update Record page.
+
+### `flatfile-db-admin-title-delete-record-$dbname`
+Title for the Delete Record page.
+
+```php
+add_filter('flatfile-db-admin-title-delete-record-blog', function($title) {
+  return 'Delete blog entry "%id%"';
+});
+```
+
+### `flatfile-db-admin-nav-delete-record-$dbname`
+Array of navigational items for the Delete Record page.
+
+### `flatfile-db-admin-title-fields`
+Title for the Fields page.
+
+```php
+add_filter('flatfile-db-admin-title-fields-blog', function($title) {
+  return 'Update blog fields';
+});
+```
+
+### `flatfile-db-admin-nav-fields-$dbname`
+Array of the navigational items for the Fields page.
