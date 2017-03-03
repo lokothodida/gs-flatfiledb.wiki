@@ -89,7 +89,7 @@ Array of all of the records in `$dbname`. Use this to filter down to records tha
 ```php
 // In the blog...
 add_filter('flatfile-db-admin-view-blog', function($entries) {
-  return array_map($entries, function($entry) {
+  return array_filter($entries, function($entry) {
     // Only show blog entries where the author is the current user
     return $entry->author === $GLOBALS['USR'];
   });
@@ -121,13 +121,18 @@ Use these filters to modify text in the administration panel.
 ### `flatfile-db-admin-nav-view`
 Array of the navigation items for the main page. Use this to add more items to the overall navigation menu.
 
+#### Options
+* `url: string` - Page URL
+* `title: string` - Link title
+* `target: string` - Anchor target
+* `classes: string` - Extra CSS classes for the anchor
+
 ```php
 add_filter('flatfile-db-admin-nav-view', function($nav) {
   // The item to add to the menu
   $item = new StdClass();
-  $item->href   = '//your/url/';
-  $item->label  = 'Your Label';
-  $item->target = '_blank';
+  $item->url   = '//your/url/';
+  $item->title = 'Your Label';
 
   // Add the item to the list
   $nav[] = $item;
