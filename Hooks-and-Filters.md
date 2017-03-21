@@ -3,12 +3,6 @@
 ### `flatfile-db-admin-header`
 Executes in the header of the admin panel. Use this to run code in the header (before the rest of the page loads).
 
-```php
-add_action('flatfile-db-admin-header', function() {
-  
-});
-```
-
 ### `flatfile-db-admin-footer`
 Executes in the footer of the admin panel
 
@@ -51,10 +45,10 @@ Header of the Update Record page.
 ### `flatfile-db-admin-footer-update-record-$dbname`
 Footer of the Update Record page.
 
-### `flatfile-db-admin-header-delete-$dbname`
+### `flatfile-db-admin-header-delete-record-$dbname`
 Header of the Delete Record page.
 
-### `flatfile-db-admin-footer-delete-$dbname`
+### `flatfile-db-admin-footer-delete-record-$dbname`
 Footer of the Delete Record page.
 
 ### `flatfile-db-admin-header-fields-$dbname`
@@ -101,19 +95,6 @@ add_filter('flatfile-db-admin-permissions-blog', function($permissions) {
 });
 ```
 
-### `flatfile-db-admin-view-$dbname`
-Array of all of the records in `$dbname`. Use this to filter down to records that you want the user to see.
-
-```php
-// In the blog...
-add_filter('flatfile-db-admin-view-blog', function($entries) {
-  return array_filter($entries, function($entry) {
-    // Only show blog entries where the author is the current user
-    return $entry->author === $GLOBALS['USR'];
-  });
-});
-```
-
 ### `flatfile-db-admin-create-record-$dbname`
 Object data of a record when it is created. Use this for custom validation, and return `false` for the save to fail.
 
@@ -133,103 +114,41 @@ add_filter('flatfile-db-admin-record-blog', function($entry) {
 ### `flatfile-db-admin-update-record-$dbname`
 Object data of a record when it is updated. Same functionality as [`flatfile-db-admin-update-record-$dbname`](#flatfile-db-admin-update-record-$dbname).
 
-## Page filters
-Use these filters to modify text in the administration panel.
+## Page-specific filters
+This filters allow you to modify text and data on specific pages of the admin panel.
 
-### `flatfile-db-admin-nav-view`
-Array of the navigation items for the main page. Use this to add more items to the overall navigation menu.
+### `flatfile-db-admin-view-page-$dbname`
+Page data for viewing records in a database. Use this to modify the information on the page (e.g. custom page title, hiding records, etc...)
 
-#### Options
-* `url: string` - Page URL
-* `title: string` - Link title
-* `target: string` - Anchor target
-* `classes: string` - Extra CSS classes for the anchor
+* `page_title: string` - Page Title
+* `records: array` - The records in the database
+* `nav: array` - Navigation. Use this to add/remove elements from the navigation menu. Each element has the properties:
+  * `url: string` - Page URL
+  * `title: string` - Link title
+  * `target: string` - Anchor target
+  * `classes: string` - Extra CSS classes for the anchor
 
 ```php
-add_filter('flatfile-db-admin-nav-view', function($nav) {
+add_filter('flatfile-db-admin-view-page-blog', function($data) {
+  $data->page_title = 'View Blog Entries';
+
   // The item to add to the menu
   $item = new StdClass();
   $item->url   = '//your/url/';
   $item->title = 'Your Label';
 
   // Add the item to the list
-  $nav[] = $item;
-
-  return $nav;
-});
-```
-
-### `flatfile-db-admin-title-view-$dbname`
-Title for the View Database page.
-
-### `flatfile-db-admin-nav-$dbname`
-Array of the navigational items for the database.
-
-### `flatfile-db-admin-title-create-record-$dbname`
-Title for the Create Record page.
-
-```php
-add_filter('flatfile-db-admin-title-create-record-blog', function($title) {
-  return 'Create new blog entry';
-});
-```
-
-### `flatfile-db-admin-nav-create-record-$dbname`
-Array of navigational items for the Create Record page.
-
-### `flatfile-db-admin-title-update-record-$dbname`
-Title for the Update Record page.
-
-```php
-add_filter('flatfile-db-admin-title-update-record-blog', function($title) {
-  return 'Update blog entry "%id%"';
-});
-```
-
-### `flatfile-db-admin-nav-update-record-$dbname`
-Array of navigational items for the Update Record page.
-
-### `flatfile-db-admin-title-delete-record-$dbname`
-Title for the Delete Record page.
-
-```php
-add_filter('flatfile-db-admin-title-delete-record-blog', function($title) {
-  return 'Delete blog entry "%id%"';
-});
-```
-
-### `flatfile-db-admin-nav-delete-record-$dbname`
-Array of navigational items for the Delete Record page.
-
-### `flatfile-db-admin-title-fields`
-Title for the Fields page.
-
-```php
-add_filter('flatfile-db-admin-title-fields-blog', function($title) {
-  return 'Update blog fields';
-});
-```
-
-### `flatfile-db-admin-nav-fields-$dbname`
-Array of the navigational items for the Fields page.
-
-
-### `flatfile-db-admin-view-page-$dbname`
-Page data for viewing records in the database. Use this to modify the information on the page (e.g. custom page title, hiding records, etc...)
-
-* `page_title: string` - Page Title
-* `records: array` - The records in the database
-
-```php
-add_filter('flatfile-db-admin-view-page-blog', function($data) {
-  $data->page_title = 'View Blog Entries';
+  $data->nav[] = $item;
 
   return $data;
 });
 ```
 
 ### `flatfile-db-admin-fields-page-$dbname`
+Fields page.
+
 * `page_title: string` - Page Title
+* `nav: array` - Navigation
 
 ```php
 add_filter('flatfile-db-admin-fields-page-blog', function($data) {
@@ -240,7 +159,10 @@ add_filter('flatfile-db-admin-fields-page-blog', function($data) {
 ```
 
 ### `flatfile-db-admin-create-record-page-$dbname`
+Create Record page.
+
 * `page_title: string` - Page Title, with parameters `%db_name%`
+* `nav: array` - Navigation
 
 ```php
 add_filter('flatfile-db-admin-create-record-page-blog', function($data) {
@@ -251,7 +173,10 @@ add_filter('flatfile-db-admin-create-record-page-blog', function($data) {
 
 ```
 ### `flatfile-db-admin-update-record-page-$dbname`
+Update Record page.
+
 * `page_title: string` - Page Title, with parameters `%record_id%`, `%db_name%`
+* `nav: array` - Navigation
 
 ```php
 add_filter('flatfile-db-admin-update-record-page-blog', function($data) {
@@ -262,7 +187,10 @@ add_filter('flatfile-db-admin-update-record-page-blog', function($data) {
 ```
 
 ### `flatfile-db-admin-delete-record-page-$dbname`
+Delete Record page.
+
 * `page_title: string` - Page Title, with parameters `%record_id%`, `%db_name%`
+* `nav: array` - Navigation
 
 ```php
 add_filter('flatfile-db-admin-delete-record-page-blog', function($data) {
