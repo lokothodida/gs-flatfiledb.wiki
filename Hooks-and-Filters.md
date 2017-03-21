@@ -1,7 +1,7 @@
 # Hooks
 ## Global hooks
 ### `flatfile-db-admin-header`
-Executes in the header of the admin panel
+Executes in the header of the admin panel. Use this to run code in the header (before the rest of the page loads).
 
 ```php
 add_action('flatfile-db-admin-header', function() {
@@ -11,6 +11,24 @@ add_action('flatfile-db-admin-header', function() {
 
 ### `flatfile-db-admin-footer`
 Executes in the footer of the admin panel
+
+### `flatfile-db-add-custom-field`
+Registers a new (custom) field to be available in the **Fields** section of the admin panel.
+
+```html+php
+add_action('flatfile-db-add-custom-field', 'flatfile_db_add_custom_field', array(
+  // Field name
+  'my_field_name',
+
+  // Function for rendering the field
+  function($field) {
+    // This example just renders a text field
+    ?>
+    <input type="text" name="<?php echo $field->name; ?>" value="<?php echo $field->value; ?>" />
+    <?php
+  }
+));
+```
 
 ## Database-specific hooks
 These hooks allow you to change database-specific pages of the admin panel. These are particularly helpful for implementing your own database-specific custom fields (e.g. setting a plain text field type and then enhancing it with JavaScript).
