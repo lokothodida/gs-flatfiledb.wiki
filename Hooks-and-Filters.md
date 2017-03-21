@@ -31,7 +31,7 @@ add_action('flatfile-db-add-custom-field', 'flatfile_db_add_custom_field', array
 ```
 
 ## Database-specific hooks
-These hooks allow you to change database-specific pages of the admin panel. These are particularly helpful for implementing your own database-specific custom fields (e.g. setting a plain text field type and then enhancing it with JavaScript).
+These hooks allow you to change database-specific pages of the admin panel.
 
 ### `flatfile-db-admin-header-view-$dbname`
 Header of the View Database page.
@@ -212,3 +212,62 @@ add_filter('flatfile-db-admin-title-fields-blog', function($title) {
 
 ### `flatfile-db-admin-nav-fields-$dbname`
 Array of the navigational items for the Fields page.
+
+
+### `flatfile-db-admin-view-page-$dbname`
+Page data for viewing records in the database. Use this to modify the information on the page (e.g. custom page title, hiding records, etc...)
+
+* `page_title: string` - Page Title
+* `records: array` - The records in the database
+
+```php
+add_filter('flatfile-db-admin-view-page-blog', function($data) {
+  $data->page_title = 'View Blog Entries';
+
+  return $data;
+});
+```
+
+### `flatfile-db-admin-fields-page-$dbname`
+* `page_title: string` - Page Title
+
+```php
+add_filter('flatfile-db-admin-fields-page-blog', function($data) {
+  $data->page_title = 'Modify blog fields';
+
+  return $data;
+});
+```
+
+### `flatfile-db-admin-create-record-page-$dbname`
+* `page_title: string` - Page Title, with parameters `%db_name%`
+
+```php
+add_filter('flatfile-db-admin-create-record-page-blog', function($data) {
+  $data->page_title = 'Create a new blog entry';
+
+  return $data;
+});
+
+```
+### `flatfile-db-admin-update-record-page-$dbname`
+* `page_title: string` - Page Title, with parameters `%record_id%`, `%db_name%`
+
+```php
+add_filter('flatfile-db-admin-update-record-page-blog', function($data) {
+  $data->page_title = 'Update entry "%record_id%"';
+
+  return $data;
+});
+```
+
+### `flatfile-db-admin-delete-record-page-$dbname`
+* `page_title: string` - Page Title, with parameters `%record_id%`, `%db_name%`
+
+```php
+add_filter('flatfile-db-admin-delete-record-page-blog', function($data) {
+  $data->page_title = 'Delete blog entry "%record_id%"';
+
+  return $data;
+});
+```
